@@ -1,51 +1,68 @@
 @extends('layouts.admin')
 
 @section('title', 'Paiements - Rotary Club')
+@section('page-title', 'Gestion des Paiements')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="flex justify-between mb-6">
-        <h1 class="text-2xl font-bold">Gestion des Paiements</h1>
-        <a href="{{ route('admin.payments.create') }}" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
-            + Nouveau Paiement
-        </a>
+<div class="card">
+
+    <!-- Bouton Ajouter -->
+    <div style="display:flex; justify-content:flex-end; margin-bottom:15px;">
+        <a href="{{ route('admin.payments.create') }}" class="btn btn-add">Ajouter un Paiement</a>
     </div>
 
-    <table class="min-w-full bg-white border border-gray-300 rounded shadow">
-        <thead class="bg-gray-100">
+    <!-- Tableau des paiements -->
+    <table class="table">
+        <thead>
             <tr>
-                <th class="px-4 py-2 text-left">#</th>
-                <th class="px-4 py-2 text-left">Utilisateur</th>
-                <th class="px-4 py-2 text-left">Montant</th>
-                <th class="px-4 py-2 text-left">Statut</th>
-                <th class="px-4 py-2 text-left">Date</th>
-                <th class="px-4 py-2 text-left">Actions</th>
+                <th>#</th>
+                <th>Utilisateur</th>
+                <th>Montant</th>
+                <th>Statut</th>
+                <th>Date</th>
+                <th style="text-align:right;">Actions</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($payments as $payment)
-            <tr class="border-t">
-                <td class="px-4 py-2">{{ $payment->id }}</td>
-                <td class="px-4 py-2">{{ $payment->user->name ?? 'N/A' }}</td>
-                <td class="px-4 py-2">{{ number_format($payment->amount, 0, ',', ' ') }} FCFA</td>
-                <td class="px-4 py-2">
+            @forelse($payments as $payment)
+            <tr>
+                <td>{{ $payment->id }}</td>
+                <td>{{ $payment->user->name ?? 'N/A' }}</td>
+                <td>{{ number_format($payment->amount, 0, ',', ' ') }} FCFA</td>
+                <td>
                     <span class="px-2 py-1 rounded text-white 
                         {{ $payment->status == 'validé' ? 'bg-green-600' : 'bg-yellow-500' }}">
                         {{ ucfirst($payment->status) }}
                     </span>
                 </td>
-                <td class="px-4 py-2">{{ $payment->created_at->format('d/m/Y') }}</td>
-                <td class="px-4 py-2">
-                    <a href="{{ route('admin.payments.edit', $payment->id) }}" class="text-blue-600 hover:underline">Modifier</a> |
-                    <form action="{{ route('admin.payments.destroy', $payment->id) }}" method="POST" class="inline">
+                <td>{{ $payment->created_at->format('d/m/Y') }}</td>
+                <td style="text-align:right;">
+                    <a href="{{ route('admin.payments.edit', $payment->id) }}" class="btn btn-edit">Modifier</a>
+                    <form action="{{ route('admin.payments.destroy', $payment->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Supprimer ce paiement ?');">
                         @csrf
                         @method('DELETE')
-                        <button class="text-red-600 hover:underline" onclick="return confirm('Supprimer ce paiement ?')">Supprimer</button>
+                        <button class="btn btn-delete">Supprimer</button>
                     </form>
                 </td>
             </tr>
-            @endforeach
+            @empty
+            <tr>
+                <td colspan="6" style="text-align:center; color:#888;">Aucun paiement enregistré.</td>
+            </tr>
+            @endforelse
         </tbody>
     </table>
+
 </div>
+
+<!-- STYLES IDENTIQUES AUX AUTRES LISTES -->
+<style>
+.card { background:white; padding:20px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+.btn-add { background-color: #28a745; color: white; padding: 6px 14px; border-radius:4px; text-decoration:none; }
+.btn-edit { background-color: #007bff; color: white; padding: 6px 14px; border-radius:4px; text-decoration:none; margin-right:5px;}
+.btn-delete { background-color: #dc3545; color: white; padding: 6px 14px; border-radius:4px; border:none; cursor:pointer;}
+.table { width:100%; border-collapse: collapse; background:white; }
+.table th, .table td { padding:10px; border-bottom:1px solid #ddd; }
+.table img { border-radius:6px; }
+</style>
 @endsection

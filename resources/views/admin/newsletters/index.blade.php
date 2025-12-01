@@ -1,44 +1,111 @@
 @extends('layouts.admin')
 
 @section('title', 'Newsletters - Rotary Club')
+@section('page-title', 'Campagnes Newsletter')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="flex justify-between mb-6">
-        <h1 class="text-2xl font-bold">Campagnes Newsletter</h1>
-        <a href="{{ route('admin.newsletters.create') }}" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">+ Nouvelle Newsletter</a>
+<div class="card">
+
+    <!-- Bouton Ajouter -->
+    <div style="display:flex; justify-content:flex-end; margin-bottom:15px;">
+        <a href="{{ route('admin.newsletters.create') }}" class="btn btn-add">Nouvelle Newsletter</a>
     </div>
 
-    <table class="min-w-full bg-white border border-gray-300 rounded shadow">
-        <thead class="bg-gray-100">
+    <!-- Tableau des newsletters -->
+    <table class="table">
+        <thead>
             <tr>
-                <th class="px-4 py-2">#</th>
-                <th class="px-4 py-2">Objet</th>
-                <th class="px-4 py-2">Destinataires</th>
-                <th class="px-4 py-2">Date d'envoi</th>
-                <th class="px-4 py-2">Statut</th>
-                <th class="px-4 py-2">Actions</th>
+                <th>#</th>
+                <th>Objet</th>
+                <th>Destinataires</th>
+                <th>Date d'envoi</th>
+                <th>Statut</th>
+                <th style="text-align:right;">Actions</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($newsletters as $newsletter)
-            <tr class="border-t">
-                <td class="px-4 py-2">{{ $newsletter->id }}</td>
-                <td class="px-4 py-2">{{ $newsletter->subject }}</td>
-                <td class="px-4 py-2">{{ $newsletter->recipients }}</td>
-                <td class="px-4 py-2">{{ $newsletter->sent_at ? $newsletter->sent_at->format('d/m/Y') : '-' }}</td>
-                <td class="px-4 py-2">{{ ucfirst($newsletter->status) }}</td>
-                <td class="px-4 py-2">
-                    <a href="{{ route('admin.newsletters.show', $newsletter->id) }}" class="text-indigo-600 hover:underline">Voir</a> |
-                    <a href="{{ route('admin.newsletters.edit', $newsletter->id) }}" class="text-blue-600 hover:underline">Modifier</a> |
-                    <form action="{{ route('admin.newsletters.destroy', $newsletter->id) }}" method="POST" class="inline">
-                        @csrf @method('DELETE')
-                        <button class="text-red-600 hover:underline" onclick="return confirm('Supprimer cette newsletter ?')">Supprimer</button>
-                    </form>
+            @forelse($newsletters as $newsletter)
+            <tr>
+                <td>{{ $newsletter->id }}</td>
+                <td>{{ $newsletter->subject }}</td>
+                <td>{{ $newsletter->recipients }}</td>
+                <td>{{ $newsletter->sent_at ? $newsletter->sent_at->format('d/m/Y') : '-' }}</td>
+                <td>{{ ucfirst($newsletter->status) }}</td>
+                <td style="text-align:right;">
+                    <div class="newsletter-actions">
+                        <a href="{{ route('admin.newsletters.show', $newsletter->id) }}" class="btn btn-view">Voir</a>
+                        <a href="{{ route('admin.newsletters.edit', $newsletter->id) }}" class="btn btn-edit">Modifier</a>
+                        <form action="{{ route('admin.newsletters.destroy', $newsletter->id) }}" method="POST" onsubmit="return confirm('Supprimer cette newsletter ?');">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn btn-delete">Supprimer</button>
+                        </form>
+                    </div>
                 </td>
             </tr>
-            @endforeach
+            @empty
+            <tr>
+                <td colspan="6" style="text-align:center; color:#888;">Aucune newsletter enregistrée.</td>
+            </tr>
+            @endforelse
         </tbody>
     </table>
+
 </div>
+
+<style>
+.card { 
+    background:white; 
+    padding:20px; 
+    border-radius:8px; 
+    box-shadow:0 2px 10px rgba(0,0,0,0.08); 
+}
+
+.btn-add { 
+    background-color: #28a745; 
+    color: white; 
+    padding: 6px 14px; 
+    border-radius:4px; 
+    text-decoration:none; 
+    white-space: nowrap;
+}
+
+.btn-edit, .btn-view, .btn-delete {
+    display:inline-block;
+    white-space: nowrap;
+    vertical-align: middle;
+    padding: 6px 14px;
+    border-radius:4px;
+    text-decoration:none;
+    color:white;
+    cursor:pointer;
+    line-height:1.2;
+}
+
+.btn-edit { background-color: #007bff; margin-right:5px; }
+.btn-view { background-color: #17a2b8; margin-right:5px; }
+.btn-delete { background-color: #dc3545; border:none; }
+
+.newsletter-actions {
+    display:flex; 
+    justify-content:flex-end; 
+    gap:5px; 
+    flex-wrap:nowrap; 
+    align-items:center;
+}
+
+.newsletter-actions form {
+    display:inline-block;
+    margin:0;
+}
+
+.table { 
+    width:100%; 
+    border-collapse: collapse; 
+}
+.table th, .table td { 
+    padding:10px; 
+    border-bottom:1px solid #ddd; 
+}
+</style>
 @endsection

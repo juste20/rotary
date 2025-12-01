@@ -9,14 +9,20 @@ return new class extends Migration {
         Schema::create('actions', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-            $table->string('slug')->unique(); // ajouté
-            $table->text('description');
-            $table->string('axis')->nullable(); 
-            $table->string('partner')->nullable();
-            $table->enum('status', ['planifiée', 'en cours', 'terminée', 'prévue'])->default('planifiée'); // ajouté
-            $table->date('start_date')->nullable(); // ajouté
-            $table->date('end_date')->nullable(); // ajouté
+            $table->string('slug')->unique();
+            $table->text('description')->nullable();
+            $table->text('objectives')->nullable();
             $table->string('location')->nullable();
+
+            $table->string('axis')->nullable();         // Axe stratégique
+            $table->string('partners')->nullable();     // Liste courte ou résumé des partenaires
+
+            $table->enum('status', ['planifiée', 'en cours', 'terminée', 'prévue'])
+                ->default('planifiée');
+
+            $table->date('start_date')->nullable();
+            $table->date('end_date')->nullable();
+
             $table->timestamps();
         });
     }

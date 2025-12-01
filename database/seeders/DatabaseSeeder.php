@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
             EventSeeder::class,
             AttendanceSeeder::class,
             MediaSeeder::class,
+            PartnerSeeder::class,
+            AxeSeeder::class,
         ]);
     }
 }

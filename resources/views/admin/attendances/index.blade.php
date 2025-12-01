@@ -1,49 +1,76 @@
 @extends('layouts.admin')
 
-@section('title', 'Présences - Rotary Club')
+@section('title','Présences')
+
+@section('page-title','Feuilles de présence')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="flex justify-between mb-6">
-        <h1 class="text-2xl font-bold">Feuilles de présence</h1>
-        <a href="{{ route('admin.attendances.create') }}" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
-            + Nouvelle Présence
-        </a>
+<div class="card">
+
+    <!-- Bouton Ajouter -->
+    <div style="display:flex; justify-content:flex-end; margin-bottom:15px;">
+        <a href="{{ route('admin.attendances.create') }}" class="btn btn-add">Ajouter une présence</a>
     </div>
 
-    <table class="min-w-full bg-white border border-gray-300 rounded shadow">
-        <thead class="bg-gray-100">
+    <!-- Tableau -->
+    <table class="table">
+        <thead>
             <tr>
-                <th class="px-4 py-2">#</th>
-                <th class="px-4 py-2">Événement</th>
-                <th class="px-4 py-2">Membre</th>
-                <th class="px-4 py-2">Statut</th>
-                <th class="px-4 py-2">Date</th>
-                <th class="px-4 py-2">Actions</th>
+                <th>#</th>
+                <th>Événement</th>
+                <th>Membre</th>
+                <th>Statut</th>
+                <th>Date</th>
+                <th style="text-align:right;">Actions</th>
             </tr>
         </thead>
+
         <tbody>
-            @foreach($attendances as $attendance)
-            <tr class="border-t">
-                <td class="px-4 py-2">{{ $attendance->id }}</td>
-                <td class="px-4 py-2">{{ $attendance->event->title ?? 'N/A' }}</td>
-                <td class="px-4 py-2">{{ $attendance->user->name ?? 'N/A' }}</td>
-                <td class="px-4 py-2">
-                    <span class="px-2 py-1 rounded text-white {{ $attendance->status == 'present' ? 'bg-green-600' : 'bg-yellow-600' }}">
+            @forelse($attendances as $attendance)
+            <tr>
+                <td>{{ $attendance->id }}</td>
+                <td>{{ $attendance->event->title ?? 'N/A' }}</td>
+                <td>{{ $attendance->user->name ?? 'N/A' }}</td>
+                <td>
+                    <span style="padding:4px 8px; border-radius:4px; color:white; {{ $attendance->status == 'present' ? 'background-color:#28a745;' : 'background-color:#ffc107;' }}">
                         {{ ucfirst($attendance->status) }}
                     </span>
                 </td>
-                <td class="px-4 py-2">{{ $attendance->created_at->format('d/m/Y') }}</td>
-                <td class="px-4 py-2">
-                    <a href="{{ route('admin.attendances.edit', $attendance->id) }}" class="text-blue-600 hover:underline">Modifier</a> |
-                    <form action="{{ route('admin.attendances.destroy', $attendance->id) }}" method="POST" class="inline">
-                        @csrf @method('DELETE')
-                        <button class="text-red-600 hover:underline" onclick="return confirm('Supprimer cette présence ?')">Supprimer</button>
+                <td>{{ $attendance->created_at->format('d/m/Y') }}</td>
+
+                <td style="text-align:right;">
+                    <a href="{{ route('admin.attendances.edit', $attendance->id) }}" class="btn btn-edit">Modifier</a>
+                    <form action="{{ route('admin.attendances.destroy', $attendance->id) }}" 
+                          method="POST" 
+                          style="display:inline;" 
+                          onsubmit="return confirm('Voulez-vous vraiment supprimer cette présence ?');">
+                        @csrf
+                        @method('DELETE')
+                        <button class="btn btn-delete">Supprimer</button>
                     </form>
                 </td>
             </tr>
-            @endforeach
+            @empty
+            <tr>
+                <td colspan="6" style="text-align:center; color:#888;">Aucune présence enregistrée.</td>
+            </tr>
+            @endforelse
         </tbody>
     </table>
+
+    <div style="margin-top:15px;">
+        {{ $attendances->links() }}
+    </div>
+
 </div>
+
+<!-- STYLES IDENTIQUES À ACTIONS -->
+<style>
+.btn-add { background-color: #28a745; color: white; padding: 6px 14px; border-radius:4px; text-decoration:none; }
+.btn-edit { background-color: #007bff; color: white; padding: 6px 14px; border-radius:4px; text-decoration:none; margin-right:5px;}
+.btn-delete { background-color: #dc3545; color: white; padding: 6px 14px; border-radius:4px; border:none; cursor:pointer;}
+.table { width:100%; border-collapse: collapse; background:white; }
+.table th, .table td { padding:10px; border-bottom:1px solid #ddd; }
+.card { background:white; padding:20px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+</style>
 @endsection

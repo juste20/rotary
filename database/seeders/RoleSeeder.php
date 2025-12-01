@@ -10,16 +10,23 @@ class RoleSeeder extends Seeder
     public function run(): void
     {
         $roles = [
-            ['name' => 'Administrateur', 'slug' => 'admin', 'description' => 'Accès complet à toutes les fonctionnalités'],
-            ['name' => 'Président', 'slug' => 'president', 'description' => 'Gère les activités et les membres du club'],
-            ['name' => 'Trésorier', 'slug' => 'tresorier', 'description' => 'Gère la trésorerie, les cotisations et paiements'],
-            ['name' => 'Secrétaire', 'slug' => 'secretaire', 'description' => 'Gère les réunions et les comptes rendus'],
-            ['name' => 'Membre', 'slug' => 'membre', 'description' => 'Participe aux activités et événements'],
-            ['name' => 'Visiteur', 'slug' => 'visiteur', 'description' => 'Consultation publique du site'],
+            ['slug' => 'super-admin', 'name' => 'Super-Administrateur'],
+            ['slug' => 'president', 'name' => 'Président'],
+            ['slug' => 'vice-president', 'name' => 'Vice-Président'],
+            ['slug' => 'secretaire', 'name' => 'Secrétaire'],
+            ['slug' => 'secretaire-adjoint', 'name' => 'Secrétaire adjoint'],
+            ['slug' => 'tresorier', 'name' => 'Trésorier'],
+            ['slug' => 'tresorier-adjoint', 'name' => 'Trésorier adjoint'],
+            ['slug' => 'chef-protocole', 'name' => 'Chef de Protocole'],
+            ['slug' => 'chef-protocole-adjoint', 'name' => 'Chef de Protocole adjoint'],
+            ['slug' => 'president-commission', 'name' => 'Président de commission'],
+            ['slug' => 'vice-president-commission', 'name' => 'Vice-président de commission'],
+            ['slug' => 'past-president', 'name' => 'Past-Président'],
+            ['slug' => 'membre', 'name' => 'Membre simple'],
         ];
 
         foreach ($roles as $role) {
-            Role::create($role);
+            Role::firstOrCreate(['slug' => $role['slug']], ['name' => $role['name']]);
         }
     }
 }

@@ -15,8 +15,17 @@ class AttendanceSeeder extends Seeder
         $users = User::all();
 
         foreach ($events as $event) {
-            // S'assurer de ne pas demander plus d'utilisateurs que disponibles
-            $randomCount = rand(2, min(5, $users->count()));
+
+            // Nombre maximum possible (pas plus de 5, pas plus du total)
+            $max = min(5, $users->count());
+
+            // Si aucun utilisateur, on passe
+            if ($max === 0) {
+                continue;
+            }
+
+            // Si 1 seul utilisateur, pas de tirage entre 2 et X
+            $randomCount = $max >= 2 ? rand(2, $max) : 1;
 
             foreach ($users->random($randomCount) as $user) {
                 Attendance::create([

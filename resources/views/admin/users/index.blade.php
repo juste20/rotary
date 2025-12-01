@@ -1,54 +1,64 @@
 @extends('layouts.admin')
 
-@section('title', 'Utilisateurs - Rotary Club')
+@section('title','Utilisateurs')
+@section('page-title','Gestion des Utilisateurs')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="flex justify-between mb-6">
-        <h1 class="text-2xl font-bold">Gestion des Utilisateurs</h1>
-        <a href="{{ route('admin.users.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
-            + Nouvel utilisateur
-        </a>
+<div class="card">
+
+    <!-- Bouton Ajouter -->
+    <div style="display:flex; justify-content:flex-end; margin-bottom:15px;">
+        <a href="{{ route('admin.users.create') }}" class="btn btn-add">Ajouter un utilisateur</a>
     </div>
 
-    <table class="min-w-full bg-white border border-gray-300 rounded shadow">
-        <thead class="bg-gray-100">
+    <!-- Tableau des utilisateurs -->
+    <table class="table">
+        <thead>
             <tr>
-                <th class="px-4 py-2 text-left">#</th>
-                <th class="px-4 py-2 text-left">Nom</th>
-                <th class="px-4 py-2 text-left">Email</th>
-                <th class="px-4 py-2 text-left">Rôles</th>
-                <th class="px-4 py-2 text-left">Actions</th>
+                <th>#</th>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Rôles</th>
+                <th style="text-align:right;">Actions</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($users as $user)
-            <tr class="border-t">
-                <td class="px-4 py-2">{{ $user->id }}</td>
-                <td class="px-4 py-2">{{ $user->name }}</td>
-                <td class="px-4 py-2">{{ $user->email }}</td>
-                <td class="px-4 py-2">
-                    {{-- Affiche tous les rôles séparés par une virgule --}}
-                    {{ $user->roles->pluck('name')->join(', ') ?: 'N/A' }}
-                </td>
-                <td class="px-4 py-2">
-                    <a href="{{ route('admin.users.edit', $user->id) }}" class="text-blue-600 hover:underline">Modifier</a> |
-                    <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" class="inline">
+            @forelse($users as $user)
+            <tr>
+                <td>{{ $user->id }}</td>
+                <td>{{ $user->name }}</td>
+                <td>{{ $user->email }}</td>
+                <td>{{ $user->roles->pluck('name')->join(', ') ?: 'N/A' }}</td>
+                <td style="text-align:right;">
+                    <a href="{{ route('admin.users.edit', $user->id) }}" class="btn btn-edit">Modifier</a>
+                    <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Supprimer cet utilisateur ?');">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-red-600 hover:underline" onclick="return confirm('Supprimer cet utilisateur ?')">
-                            Supprimer
-                        </button>
+                        <button class="btn btn-delete">Supprimer</button>
                     </form>
                 </td>
             </tr>
-            @endforeach
+            @empty
+            <tr>
+                <td colspan="5" style="text-align:center; color:#888;">Aucun utilisateur enregistré.</td>
+            </tr>
+            @endforelse
         </tbody>
     </table>
 
-    {{-- Pagination --}}
-    <div class="mt-4">
+    <!-- Pagination -->
+    <div style="margin-top:15px;">
         {{ $users->links() }}
     </div>
 </div>
+
+<!-- STYLES IDENTIQUES AUX AUTRES LISTES -->
+<style>
+.card { background:white; padding:20px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+.btn-add { background-color: #28a745; color: white; padding: 6px 14px; border-radius:4px; text-decoration:none; }
+.btn-edit { background-color: #007bff; color: white; padding: 6px 14px; border-radius:4px; text-decoration:none; margin-right:5px;}
+.btn-delete { background-color: #dc3545; color: white; padding: 6px 14px; border-radius:4px; border:none; cursor:pointer;}
+.table { width:100%; border-collapse: collapse; background:white; }
+.table th, .table td { padding:10px; border-bottom:1px solid #ddd; }
+</style>
 @endsection

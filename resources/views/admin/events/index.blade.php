@@ -1,43 +1,125 @@
 @extends('layouts.admin')
 
-@section('title', 'Événements - Rotary Club')
+@section('title','Événements - Rotary Club')
+@section('page-title','Événements')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="flex justify-between mb-6">
-        <h1 class="text-2xl font-bold">Gestion des Événements</h1>
-        <a href="{{ route('admin.events.create') }}" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">+ Nouvel Événement</a>
+<div class="card">
+
+    <!-- Bouton Ajouter -->
+    <div style="display:flex; justify-content:flex-end; margin-bottom:15px;">
+        <a href="{{ route('admin.events.create') }}" class="btn btn-add">Ajouter un événement</a>
     </div>
 
-    <table class="min-w-full bg-white border border-gray-300 rounded shadow">
-        <thead class="bg-gray-100">
+    <!-- Tableau -->
+    <table class="table">
+        <thead>
             <tr>
-                <th class="px-4 py-2">#</th>
-                <th class="px-4 py-2">Titre</th>
-                <th class="px-4 py-2">Lieu</th>
-                <th class="px-4 py-2">Date</th>
-                <th class="px-4 py-2">Statut</th>
-                <th class="px-4 py-2">Actions</th>
+                <th>#</th>
+                <th>Titre</th>
+                <th>Date</th>
+                <th>Lieu</th>
+                <th style="text-align:right;">Actions</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($events as $event)
-            <tr class="border-t">
-                <td class="px-4 py-2">{{ $event->id }}</td>
-                <td class="px-4 py-2">{{ $event->title }}</td>
-                <td class="px-4 py-2">{{ $event->location }}</td>
-                <td class="px-4 py-2">{{ \Carbon\Carbon::parse($event->date)->format('d/m/Y') }}</td>
-                <td class="px-4 py-2">{{ ucfirst($event->status) }}</td>
-                <td class="px-4 py-2">
-                    <a href="{{ route('admin.events.edit', $event->id) }}" class="text-blue-600 hover:underline">Modifier</a> |
-                    <form action="{{ route('admin.events.destroy', $event->id) }}" method="POST" class="inline">
-                        @csrf @method('DELETE')
-                        <button class="text-red-600 hover:underline" onclick="return confirm('Supprimer cet événement ?')">Supprimer</button>
-                    </form>
+            @forelse($events as $event)
+            <tr>
+                <td>{{ $event->id }}</td>
+                <td>{{ $event->title }}</td>
+                <td>{{ \Carbon\Carbon::parse($event->date)->format('d/m/Y') }}</td>
+                <td>{{ $event->location }}</td>
+                <td style="text-align:right;">
+                    <div style="display:inline-flex; gap:5px; align-items:center;">
+                        <a href="{{ route('admin.events.edit', $event->id) }}" class="btn btn-edit">Modifier</a>
+                        <a href="{{ route('admin.events.attendances', $event->id) }}" class="btn btn-attendance">Présences</a>
+                        <form action="{{ route('admin.events.destroy', $event->id) }}" 
+                              method="POST" 
+                              onsubmit="return confirm('Supprimer cet événement ?');"
+                              style="margin:0;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-delete">Supprimer</button>
+                        </form>
+                    </div>
                 </td>
             </tr>
-            @endforeach
+            @empty
+            <tr>
+                <td colspan="5" style="text-align:center; color:#888;">Aucun événement enregistré.</td>
+            </tr>
+            @endforelse
         </tbody>
     </table>
+
+    <div style="margin-top:15px;">
+        {{ $events->links() }}
+    </div>
 </div>
+
+<!-- STYLES UNIFORMES BOUTONS ET TABLEAU -->
+<style>
+.btn-add {
+    background-color: #28a745; 
+    color: white; 
+    padding: 6px 14px; 
+    border-radius:4px; 
+    text-decoration:none; 
+    white-space: nowrap;
+}
+
+.btn-edit {
+    background-color: #007bff; 
+    color: white; 
+    padding: 6px 14px; 
+    border-radius:4px; 
+    text-decoration:none; 
+    display:inline-block; 
+    white-space: nowrap; 
+    vertical-align: middle;
+}
+
+.btn-attendance {
+    background-color: #6f42c1; 
+    color: white; 
+    padding: 6px 14px; 
+    border-radius:4px; 
+    text-decoration:none; 
+    display:inline-block; 
+    white-space: nowrap; 
+    vertical-align: middle;
+}
+
+.btn-delete {
+    display:inline-block;
+    width:auto;
+    padding: 6px 14px;
+    font-size: 0.875rem;
+    background-color: #dc3545; 
+    color: white; 
+    border: none; 
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.table { 
+    width:100%; 
+    border-collapse: collapse; 
+    background:white; 
+}
+
+.table th, .table td { 
+    padding:10px; 
+    border-bottom:1px solid #ddd; 
+}
+
+.card { 
+    background:white; 
+    padding:20px; 
+    border-radius:8px; 
+    box-shadow:0 2px 10px rgba(0,0,0,0.08); 
+}
+</style>
 @endsection

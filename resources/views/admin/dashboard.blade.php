@@ -1,40 +1,50 @@
 @extends('layouts.admin')
 
 @section('title', 'Tableau de bord - Rotary Club')
+@section('page-title','Tableau de bord')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <h1 class="text-3xl font-bold mb-6">Tableau de bord</h1>
+<div class="card">
 
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div class="bg-blue-600 text-white p-6 rounded-lg shadow">
-            <h2 class="text-lg">Utilisateurs</h2>
-            <p class="text-2xl font-bold mt-2">{{ $stats['users'] ?? 0 }}</p>
+    <h1 style="font-size:1.75rem; font-weight:bold; margin-bottom:20px;">Tableau de bord</h1>
+
+    <!-- Statistiques -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:20px; margin-bottom:30px;">
+        <div style="background:#007bff; color:white; padding:20px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+            <h2 style="font-size:1rem;">Utilisateurs</h2>
+            <p style="font-size:1.5rem; font-weight:bold; margin-top:10px;">{{ $stats['users'] ?? 0 }}</p>
         </div>
-        <div class="bg-green-600 text-white p-6 rounded-lg shadow">
-            <h2 class="text-lg">Paiements</h2>
-            <p class="text-2xl font-bold mt-2">{{ $stats['payments'] ?? 0 }}</p>
+        <div style="background:#28a745; color:white; padding:20px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+            <h2 style="font-size:1rem;">Paiements</h2>
+            <p style="font-size:1.5rem; font-weight:bold; margin-top:10px;">{{ $stats['payments'] ?? 0 }}</p>
         </div>
-        <div class="bg-yellow-500 text-white p-6 rounded-lg shadow">
-            <h2 class="text-lg">Événements</h2>
-            <p class="text-2xl font-bold mt-2">{{ $stats['events'] ?? 0 }}</p>
+        <div style="background:#ffc107; color:white; padding:20px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+            <h2 style="font-size:1rem;">Événements</h2>
+            <p style="font-size:1.5rem; font-weight:bold; margin-top:10px;">{{ $stats['events'] ?? 0 }}</p>
         </div>
-        <div class="bg-red-600 text-white p-6 rounded-lg shadow">
-            <h2 class="text-lg">Actions</h2>
-            <p class="text-2xl font-bold mt-2">{{ $stats['actions'] ?? 0 }}</p>
+        <div style="background:#dc3545; color:white; padding:20px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+            <h2 style="font-size:1rem;">Actions</h2>
+            <p style="font-size:1.5rem; font-weight:bold; margin-top:10px;">{{ $stats['actions'] ?? 0 }}</p>
         </div>
     </div>
 
-    <div class="mt-10 bg-white shadow p-6 rounded">
-        <h2 class="text-xl font-bold mb-4">Dernières activités</h2>
-        <ul class="divide-y">
+    <!-- Dernières activités -->
+    <div style="background:white; padding:20px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.08);">
+        <h2 style="font-size:1.25rem; font-weight:bold; margin-bottom:15px;">Dernières activités</h2>
+        <ul style="list-style:none; margin:0; padding:0; border-top:1px solid #ddd;">
             @foreach($activities as $activity)
-                <li class="py-3 flex justify-between">
+                <li style="padding:10px 0; display:flex; justify-content:space-between; border-bottom:1px solid #ddd;">
                     <span>{{ $activity->description }}</span>
-                    <span class="text-gray-500 text-sm">{{ $activity->created_at->diffForHumans() }}</span>
+                    <span style="color:#888; font-size:0.875rem;">{{ $activity->created_at->diffForHumans() }}</span>
                 </li>
             @endforeach
         </ul>
     </div>
+
 </div>
+
+<!-- Styles identiques aux autres pages admin -->
+<style>
+.card { background:white; padding:20px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+</style>
 @endsection

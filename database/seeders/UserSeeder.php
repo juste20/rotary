@@ -11,51 +11,34 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Crée les rôles si inexistants
-        $adminRole = Role::firstOrCreate(['slug' => 'admin', 'name' => 'Administrateur']);
-        $presidentRole = Role::firstOrCreate(['slug' => 'president', 'name' => 'Président']);
-        $tresorierRole = Role::firstOrCreate(['slug' => 'tresorier', 'name' => 'Trésorier']);
-        $membreRole = Role::firstOrCreate(['slug' => 'membre', 'name' => 'Membre']);
+        // Récupération du rôle Admin
+        $adminRole = Role::firstOrCreate([
+            'slug' => 'admin'
+        ], [
+            'name' => 'Administrateur'
+        ]);
 
-        // Crée les utilisateurs
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@rotaryclub.org'],
+        // Récupération du rôle Super Admin
+        $superAdminRole = Role::firstOrCreate([
+            'slug' => 'super-admin'
+        ], [
+            'name' => 'Super-Administrateur'
+        ]);
+
+        // Création du super administrateur
+        $superAdmin = User::firstOrCreate(
+            ['email' => 'superadmin@rotaryclub.org'],
             [
-                'name' => 'Admin Rotary',
+                'name' => 'Super Administrateur',
                 'password' => Hash::make('password'),
                 'phone' => '+22990000000',
             ]
         );
-        $admin->roles()->syncWithoutDetaching([$adminRole->id]);
 
-        $president = User::firstOrCreate(
-            ['email' => 'president@rotaryclub.org'],
-            [
-                'name' => 'Président Club',
-                'password' => Hash::make('password'),
-                'phone' => '+22991111111',
-            ]
-        );
-        $president->roles()->syncWithoutDetaching([$presidentRole->id]);
-
-        $tresorier = User::firstOrCreate(
-            ['email' => 'tresorier@rotaryclub.org'],
-            [
-                'name' => 'Trésorier Club',
-                'password' => Hash::make('password'),
-                'phone' => '+22992222222',
-            ]
-        );
-        $tresorier->roles()->syncWithoutDetaching([$tresorierRole->id]);
-
-        $membre = User::firstOrCreate(
-            ['email' => 'membre@rotaryclub.org'],
-            [
-                'name' => 'Membre Exemple',
-                'password' => Hash::make('password'),
-                'phone' => '+22993333333',
-            ]
-        );
-        $membre->roles()->syncWithoutDetaching([$membreRole->id]);
+        // Attribution des rôles admin + super-admin
+        $superAdmin->roles()->syncWithoutDetaching([
+            $adminRole->id,
+            $superAdminRole->id
+        ]);
     }
 }

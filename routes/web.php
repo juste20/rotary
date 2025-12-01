@@ -13,14 +13,18 @@ use App\Http\Controllers\Admin\{
     PostController,
     NewsletterController,
     MediaController,
-    DocumentController
+    DocumentController,
+    PartnerController as AdminPartnerController,
+    AxeController
 };
 use App\Http\Controllers\Public\{
     HomeController,
     BlogController,
     ActionController,
     ContactController,
-    PartnerController
+    PartnerController,
+    RotaractController,
+    ClubController
 };
 use App\Http\Controllers\Auth\{
     LoginController,
@@ -28,7 +32,9 @@ use App\Http\Controllers\Auth\{
     ForgotPasswordController
 };
 
-//Routes publiques
+// ==========================
+// Routes publiques
+// ==========================
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
@@ -38,68 +44,89 @@ Route::get('/partners', [PartnerController::class, 'index'])->name('partners.ind
 Route::get('/contact', [ContactController::class, 'index'])->name('contact.index');
 Route::post('/contact', [ContactController::class, 'send'])->name('contact.send');
 
-//Routes Auth
+// ==========================
+// Routes Rotaract (pages publiques)
+// ==========================
+Route::prefix('rotaract')->group(function () {
+    Route::get('/', [RotaractController::class, 'index'])->name('rotaract.index'); 
+    Route::get('/link', [RotaractController::class, 'link'])->name('rotaract.link'); 
+    Route::get('/join', [RotaractController::class, 'join'])->name('rotaract.join'); 
+});
+
+// ==========================
+// Routes Club (pages publiques)
+// ==========================
+Route::prefix('club')->name('club.')->group(function () {
+    Route::get('/rivedroite', [ClubController::class, 'rivedroite'])->name('rivedroite');
+    Route::get('/partners', [ClubController::class, 'partners'])->name('partners');
+    Route::get('/members', [ClubController::class, 'members'])->name('members');
+    Route::get('/values', [ClubController::class, 'values'])->name('values');
+    Route::get('/team', [ClubController::class, 'team'])->name('team');
+});
+
+// ==========================
+// Routes Auth
+// ==========================
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-Route::get('/register', [RegisterController::class, 'showRegisterForm'])->name('register');
-Route::post('/register', [RegisterController::class, 'register']);
-
 Route::get('/password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
 Route::post('/password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
 
-//Routes Admin
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+// ==========================
+// Routes Admin (middleware auth + rôle admin)
+// ==========================
+Route::middleware(['auth', 'role:admin,super-admin'])->prefix('admin')->name('admin.')->group(function () {
+
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Utilisateurs
-    Route::get('/users', [UserController::class, 'index'])->name('users.index'); // liste des utilisateurs
-    Route::get('/users/create', [UserController::class, 'create'])->name('users.create'); // formulaire création utilisateur
-    Route::post('/users', [UserController::class, 'store'])->name('users.store'); // stockage nouvel utilisateur
-    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit'); // formulaire édition utilisateur
-    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update'); // mise à jour utilisateur
-    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy'); // suppression utilisateur
-    Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show'); // détail utilisateur
+    Route::get('/users', [UserController::class, 'index'])->name('users.index'); 
+    Route::get('/users/create', [UserController::class, 'create'])->name('users.create'); 
+    Route::post('/users', [UserController::class, 'store'])->name('users.store'); 
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit'); 
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update'); 
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy'); 
+    Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show'); 
 
     // Événements
-    Route::get('/events', [EventController::class, 'index'])->name('events.index'); // liste des événements
-    Route::get('/events/create', [EventController::class, 'create'])->name('events.create'); // formulaire création événement
-    Route::post('/events', [EventController::class, 'store'])->name('events.store'); // stockage nouvel événement
-    Route::get('/events/{event}/edit', [EventController::class, 'edit'])->name('events.edit'); // formulaire édition événement
-    Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update'); // mise à jour événement
-    Route::delete('/events/{event}', [EventController::class, 'destroy'])->name('events.destroy'); // suppression événement
-    Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show'); // détail événement
+    Route::get('/events', [EventController::class, 'index'])->name('events.index'); 
+    Route::get('/events/create', [EventController::class, 'create'])->name('events.create'); 
+    Route::post('/events', [EventController::class, 'store'])->name('events.store'); 
+    Route::get('/events/{event}/edit', [EventController::class, 'edit'])->name('events.edit'); 
+    Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update'); 
+    Route::delete('/events/{event}', [EventController::class, 'destroy'])->name('events.destroy'); 
+    Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show'); 
 
-    // Actions
-    Route::get('/actions', [ActionController::class, 'index'])->name('actions.index'); 
-    Route::get('/actions/create', [ActionController::class, 'create'])->name('actions.create'); 
-    Route::get('/actions/{action}/edit', [ActionController::class, 'edit'])->name('actions.edit'); 
-    Route::post('/actions', [ActionController::class, 'store'])->name('actions.store'); 
-    Route::put('/actions/{action}', [ActionController::class, 'update'])->name('actions.update'); 
-    Route::delete('/actions/{action}', [ActionController::class, 'destroy'])->name('actions.destroy'); 
-    Route::get('/actions/{slug}', [ActionController::class, 'show'])->name('actions.show'); 
-    
+    // Actions (Admin)
+    Route::get('/actions', [AdminActionController::class, 'index'])->name('actions.index'); 
+    Route::get('/actions/create', [AdminActionController::class, 'create'])->name('actions.create'); 
+    Route::post('/actions', [AdminActionController::class, 'store'])->name('actions.store'); 
+    Route::get('/actions/{action}/edit', [AdminActionController::class, 'edit'])->name('actions.edit'); 
+    Route::put('/actions/{action}', [AdminActionController::class, 'update'])->name('actions.update'); 
+    Route::delete('/actions/{action}', [AdminActionController::class, 'destroy'])->name('actions.destroy'); 
+
     // Paiements
-    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index'); // liste des paiements
-    Route::get('/payments/create', [PaymentController::class, 'create'])->name('payments.create'); // formulaire création paiement
-    Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store'); // stockage nouveau paiement
-    Route::get('/payments/{payment}/edit', [PaymentController::class, 'edit'])->name('payments.edit'); // formulaire édition paiement
-    Route::put('/payments/{payment}', [PaymentController::class, 'update'])->name('payments.update'); // mise à jour paiement
-    Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy'); // suppression paiement
-    Route::get('/payments/{payment}', [PaymentController::class, 'show'])->name('payments.show'); // détail paiement
+    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index'); 
+    Route::get('/payments/create', [PaymentController::class, 'create'])->name('payments.create'); 
+    Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store'); 
+    Route::get('/payments/{payment}/edit', [PaymentController::class, 'edit'])->name('payments.edit'); 
+    Route::put('/payments/{payment}', [PaymentController::class, 'update'])->name('payments.update'); 
+    Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy'); 
+    Route::get('/payments/{payment}', [PaymentController::class, 'show'])->name('payments.show'); 
 
     // Factures (Invoices)
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
-    Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create'); // formulaire création facture
-    Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store'); // stockage nouvelle facture
-    Route::get('/invoices/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoices.edit'); // formulaire édition facture
-    Route::put('/invoices/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update'); // mise à jour facture
-    Route::delete('/invoices/{invoice}', [InvoiceController::class, 'destroy'])->name('invoices.destroy'); // suppression facture
+    Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create'); 
+    Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store'); 
+    Route::get('/invoices/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoices.edit'); 
+    Route::put('/invoices/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update'); 
+    Route::delete('/invoices/{invoice}', [InvoiceController::class, 'destroy'])->name('invoices.destroy'); 
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
 
-    //Attendances
+    // Attendances
     Route::get('/attendances', [EventController::class, 'attendances'])->name('attendances.index');
     Route::get('/attendances/create', [EventController::class, 'createAttendance'])->name('attendances.create');
     Route::post('/attendances', [EventController::class, 'storeAttendance'])->name('attendances.store');
@@ -109,16 +136,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/attendances/{event}', [EventController::class, 'attendanceDetail'])->name('attendances.show');
     Route::get('/events/{event}/attendances', [EventController::class, 'attendances'])->name('events.attendances');
 
-    // Posts
+    // Blog (Admin)
     Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
     Route::get('/posts/create', [PostController::class, 'create'])->name('posts.create');
     Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
-    Route::get('/posts/{post}', [PostController::class, 'show'])->name('posts.show');
     Route::get('/posts/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
     Route::put('/posts/{post}', [PostController::class, 'update'])->name('posts.update');
     Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
+    Route::get('/posts/{post}', [PostController::class, 'show'])->name('posts.show');
 
-   //Medias
+    // Médias
     Route::get('/media', [MediaController::class, 'index'])->name('media.index');
     Route::get('/media/create', [MediaController::class, 'create'])->name('media.create');
     Route::post('/media', [MediaController::class, 'store'])->name('media.store');
@@ -131,11 +158,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Documents
     Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
     Route::get('/documents/create', [DocumentController::class, 'create'])->name('documents.create');
+    Route::post('/documents', [DocumentController::class, 'store'])->name('documents.store');
+    Route::get('/documents/{document}/edit', [DocumentController::class, 'edit'])->name('documents.edit');
     Route::put('/documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
     Route::post('/documents/upload', [DocumentController::class, 'store'])->name('documents.upload');
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
 
-    //Newsletter
+    // Newsletter
     Route::get('/newsletter', [PostController::class, 'index'])->name('newsletters.index');
     Route::get('/newsletter/create', [PostController::class, 'create'])->name('newsletters.create');
     Route::post('/newsletter', [PostController::class, 'store'])->name('newsletters.store');
@@ -145,16 +174,32 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/newsletter/{post}', [PostController::class, 'destroy'])->name('newsletters.destroy');
     Route::post('/newsletter/send', [PostController::class, 'sendNewsletter'])->name('newsletters.send');
 
+    // Partenaires et Axes
+    Route::get('/partners', [AdminPartnerController::class, 'index'])->name('partners.index'); 
+    Route::get('/partners/create', [AdminPartnerController::class, 'create'])->name('partners.create');
+    Route::post('/partners', [AdminPartnerController::class, 'store'])->name('partners.store');
+    Route::get('/partners/{partner}/edit', [AdminPartnerController::class, 'edit'])->name('partners.edit');
+    Route::put('/partners/{partner}', [AdminPartnerController::class, 'update'])->name('partners.update');
+    Route::delete('/partners/{partner}', [AdminPartnerController::class, 'destroy'])->name('partners.destroy');
+
+    Route::get('/axes', [AxeController::class, 'index'])->name('axes.index'); 
+    Route::get('/axes/create', [AxeController::class, 'create'])->name('axes.create');
+    Route::post('/axes', [AxeController::class, 'store'])->name('axes.store');
+    Route::get('/axes/{axe}/edit', [AxeController::class, 'edit'])->name('axes.edit');
+    Route::put('/axes/{axe}', [AxeController::class, 'update'])->name('axes.update');
+    Route::delete('/axes/{axe}', [AxeController::class, 'destroy'])->name('axes.destroy');
+
 });
 
-//Routes Blog 
+// ==========================
+// Routes Blog publiques
+// ==========================
+Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 
-    Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
-    Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
-
-
-    //Route de debug 
-
+// ==========================
+// Route de debug API
+// ==========================
 Route::get('/debug-api-routes', function () {
     $routes = collect(App::make('router')->getRoutes()->getIterator())
         ->filter(fn($route) => str_starts_with($route->uri(), 'api/'))

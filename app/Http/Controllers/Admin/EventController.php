@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class EventController extends Controller
 {
@@ -13,7 +14,7 @@ class EventController extends Controller
      */
     public function index()
     {
-        $events = Event::latest()->paginate(10);
+        $events = Event::orderBy('start_date', 'desc')->paginate(10);
         return view('admin.events.index', compact('events'));
     }
 
@@ -31,13 +32,23 @@ class EventController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'title' => 'required|string',
-            'date' => 'required|date',
-            'location' => 'required|string',
+            'title'       => 'required|string',
+            'start_date'  => 'required|date',
+            'end_date'    => 'nullable|date|after_or_equal:start_date',
+            'location'    => 'required|string',
             'description' => 'required|string',
+            'status'      => 'nullable|string|in:upcoming,ongoing,completed',
         ]);
 
-        Event::create($request->all());
+        Event::create([
+            'title'       => $request->title,
+            'slug'        => Str::slug($request->title), 
+            'start_date'  => $request->start_date,
+            'end_date'    => $request->end_date,
+            'location'    => $request->location,
+            'description' => $request->description,
+            'status'      => $request->status ?? 'upcoming',
+        ]);
 
         return redirect()->route('admin.events.index')
             ->with('success', 'Événement créé avec succès.');
@@ -57,13 +68,23 @@ class EventController extends Controller
     public function update(Request $request, Event $event)
     {
         $request->validate([
-            'title' => 'required|string',
-            'date' => 'required|date',
-            'location' => 'required|string',
+            'title'       => 'required|string',
+            'start_date'  => 'required|date',
+            'end_date'    => 'nullable|date|after_or_equal:start_date',
+            'location'    => 'required|string',
             'description' => 'required|string',
+            'status'      => 'required|string|in:upcoming,ongoing,completed',
         ]);
 
-        $event->update($request->all());
+        $event->update([
+            'title'       => $request->title,
+            'slug'        => Str::slug($request->title),
+            'start_date'  => $request->start_date,
+            'end_date'    => $request->end_date,
+            'location'    => $request->location,
+            'description' => $request->description,
+            'status'      => $request->status,
+        ]);
 
         return redirect()->route('admin.events.index')
             ->with('success', 'Événement mis à jour avec succès.');
@@ -84,7 +105,6 @@ class EventController extends Controller
      */
     public function attendances(Event $event)
     {
-        // On récupère les présences avec l’utilisateur
         $attendances = $event->attendances()->with('user')->get();
 
         return view('admin.events.attendances', compact('event', 'attendances'));
