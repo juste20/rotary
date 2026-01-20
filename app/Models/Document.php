@@ -9,7 +9,7 @@ class Document extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['title', 'path', 'uploaded_by'];
+    protected $fillable = ['title', 'file_path', 'uploaded_by', 'user_id', 'document_type'];
 
     public function uploader()
     {

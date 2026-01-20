@@ -1,42 +1,102 @@
 @extends('layouts.admin')
 
-@section('title', 'Événements du Club')
+@section('title', 'Détails — ' . $event->title)
+@section('page-title', 'Détails de l’événement')
 
 @section('content')
-<div class="container mx-auto px-6 py-6">
-    <div class="flex justify-between mb-6">
-        <h1 class="text-2xl font-bold">Événements</h1>
-        <a href="{{ route('admin.events.create') }}" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Ajouter un événement</a>
+<div class="card">
+
+    <!-- Informations principales de l'événement -->
+    <h2 style="margin-bottom:15px;">{{ $event->title }}</h2>
+
+    <div style="margin-bottom:20px;">
+        <p><strong>Date de début :</strong> {{ \Carbon\Carbon::parse($event->start_date)->format('d/m/Y H:i') }}</p>
+        <p><strong>Date de fin :</strong> {{ $event->end_date ? \Carbon\Carbon::parse($event->end_date)->format('d/m/Y H:i') : '—' }}</p>
+        <p><strong>Lieu :</strong> {{ $event->location }}</p>
+        <p><strong>Description :</strong> {{ $event->description }}</p>
+        @if($event->attachment)
+            <p><strong>Pièce jointe :</strong> 
+                <a href="{{ asset('storage/'.$event->attachment) }}" target="_blank">📎 Télécharger</a>
+            </p>
+        @endif
     </div>
 
-    <table class="min-w-full bg-white border border-gray-300 rounded shadow">
-        <thead class="bg-gray-100">
-            <tr>
-                <th class="px-4 py-2">#</th>
-                <th class="px-4 py-2">Titre</th>
-                <th class="px-4 py-2">Date</th>
-                <th class="px-4 py-2">Lieu</th>
-                <th class="px-4 py-2">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($events as $event)
-            <tr class="border-t">
-                <td class="px-4 py-2">{{ $event->id }}</td>
-                <td class="px-4 py-2">{{ $event->title }}</td>
-                <td class="px-4 py-2">{{ \Carbon\Carbon::parse($event->date)->format('d/m/Y') }}</td>
-                <td class="px-4 py-2">{{ $event->location }}</td>
-                <td class="px-4 py-2">
-                    <a href="{{ route('admin.events.edit', $event->id) }}" class="text-blue-600 hover:underline">Modifier</a> |
-                    <form action="{{ route('admin.events.destroy', $event->id) }}" method="POST" class="inline">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="text-red-600 hover:underline" onclick="return confirm('Supprimer cet événement ?')">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
-            @endforeach
-        </tbody>
-    </table>
+    <!-- Tableau des présences -->
+    <h3 style="margin-bottom:10px;">Présences</h3>
+
+    @php
+        $attendances = $event->attendances()->with('user')->get();
+    @endphp
+
+    @if($attendances->isEmpty())
+        <p style="color:#888;">Aucune présence enregistrée pour cet événement.</p>
+    @else
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Membre</th>
+                    <th>Statut</th>
+                    <th>Heure d'arrivée</th>
+                    <th>Pièce jointe</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($attendances as $index => $attendance)
+                    <tr>
+                        <td>{{ $index + 1 }}</td>
+                        <td>{{ $attendance->user->name }}</td>
+                        <td class="status {{ $attendance->status }}">{{ ucfirst($attendance->status) }}</td>
+                        <td>{{ $attendance->created_at->format('d/m/Y H:i') }}</td>
+                        <td style="text-align:center;">
+                            @if($attendance->attachment)
+                                <a href="{{ asset('storage/'.$attendance->attachment) }}" target="_blank">📎</a>
+                            @else
+                                —
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
+
+    <a href="{{ route('admin.events.index') }}" class="back-link">← Retour à la liste</a>
+
 </div>
+
+{{-- Styles spécifiques --}}
+@push('styles')
+<style>
+.card {
+    background:white;
+    padding:20px;
+    border-radius:8px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+}
+.table {
+    width:100%;
+    border-collapse: collapse;
+    margin-top:10px;
+}
+.table th, .table td {
+    padding:10px;
+    border-bottom:1px solid #ddd;
+    text-align:left;
+}
+.table th {
+    background-color:#f3f4f6;
+}
+.status.present { color:green; font-weight:bold; }
+.status.absent { color:red; font-weight:bold; }
+.status.excused { color:orange; font-weight:bold; }
+.back-link {
+    display:inline-block;
+    margin-top:15px;
+    text-decoration:none;
+    color:#555;
+}
+.back-link:hover { text-decoration:underline; }
+</style>
+@endpush
 @endsection

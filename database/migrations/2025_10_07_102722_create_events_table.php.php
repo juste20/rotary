@@ -9,7 +9,7 @@ return new class extends Migration {
         Schema::create('events', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-            $table->string('slug')->unique();  // <-- ajouté
+            $table->string('slug')->nullable()->unique(); // slug facultatif
             $table->string('location')->nullable();
             $table->dateTime('start_date')->nullable();
             $table->dateTime('end_date')->nullable();

@@ -11,34 +11,32 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Récupération du rôle Admin
-        $adminRole = Role::firstOrCreate([
-            'slug' => 'admin'
-        ], [
-            'name' => 'Administrateur'
-        ]);
+        $adminRole = Role::firstOrCreate(
+            ['slug' => 'admin'],
+            ['name' => 'Administrateur']
+        );
 
-        // Récupération du rôle Super Admin
-        $superAdminRole = Role::firstOrCreate([
-            'slug' => 'super-admin'
-        ], [
-            'name' => 'Super-Administrateur'
-        ]);
+        $superAdminRole = Role::firstOrCreate(
+            ['slug' => 'super-admin'],
+            ['name' => 'Super Administrateur']
+        );
 
-        // Création du super administrateur
         $superAdmin = User::firstOrCreate(
             ['email' => 'superadmin@rotaryclub.org'],
             [
-                'name' => 'Super Administrateur',
-                'password' => Hash::make('password'),
-                'phone' => '+22990000000',
+                'first_name' => 'Super',
+                'last_name'  => 'Administrateur',
+                'name'       => 'Super Administrateur',
+                'password'   => Hash::make('password'),
+                'phone'      => '+22990000000',
+                'status'     => 'Actif',
+                'is_active'  => true,
             ]
         );
 
-        // Attribution des rôles admin + super-admin
         $superAdmin->roles()->syncWithoutDetaching([
             $adminRole->id,
-            $superAdminRole->id
+            $superAdminRole->id,
         ]);
     }
 }

@@ -11,10 +11,15 @@ class EventSeeder extends Seeder
     public function run(): void
     {
         $events = [
+            ['Réunion Statutaire', 'Discussion mensuelle des affaires du club.'],
+            ['Assemblée de Club ', 'Planification des activités annuelles du club.'],
+            ['Action ', 'Toutes activités de service communautaire.'],
+            ['Camaraderie ', 'Événement social et causerie pour renforcer les liens entre membres.'],
             ['Rotary Conférence annuelle', 'Réunion des membres Rotary pour plan stratégique.'],
             ['Journée Santé Communautaire', 'Sensibilisation à la santé publique locale.'],
             ['Soirée Gala de Bienfaisance', 'Levée de fonds pour projets communautaires.'],
-        ];
+            ['Autre', 'Activité diverse liée aux objectifs du Rotary.'],
+            ];
 
         foreach ($events as [$title, $description]) {
             Event::create([

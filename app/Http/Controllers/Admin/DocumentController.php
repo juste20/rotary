@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Document;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 use Exception;
 
 class DocumentController extends Controller
@@ -18,6 +19,22 @@ class DocumentController extends Controller
         $documents = Document::latest()->paginate(10);
         return view('admin.documents.index', compact('documents'));
     }
+
+    public function search(Request $request)
+{
+    $query = Document::query();
+
+    if ($request->has('search') && $request->search != '') {
+        $search = $request->search;
+        $query->where('title', 'like', "%{$search}%")
+              ->orWhere('document_type', 'like', "%{$search}%");
+    }
+
+    $documents = $query->orderBy('id', 'desc')->paginate(10);
+
+    return view('admin.documents.index', compact('documents'));
+}
+
 
     /**
      * Affiche le formulaire de création
@@ -34,20 +51,26 @@ class DocumentController extends Controller
     {
         $request->validate([
             'title' => 'required|string|max:255',
-            'file'  => 'required|mimes:pdf,doc,docx,txt|max:4096',
+            'document_type' => 'required|string',
+            'file'  => 'required|mimes:pdf,doc,docx,txt,xls,xlsx|max:4096',
         ]);
 
         try {
+            // Préparer le nom de fichier et le stocker
             $filename = time() . '_' . preg_replace('/\s+/', '_', $request->file->getClientOriginalName());
-            $path = $request->file('file')->storeAs('documents', $filename);
-            
+            $path = $request->file('file')->storeAs('documents', $filename, 'public');
+
+            // Créer le document avec user_id / uploaded_by
             Document::create([
                 'title' => $request->title,
-                'path'  => $path,
+                'document_type' => $request->document_type,
+                'file_path' => $path,
+                'user_id' => Auth::id(),
+                'uploaded_by' => Auth::id(),
             ]);
 
             return redirect()->route('admin.documents.index')
-                ->with('success', 'Document ajouté avec succès.');
+                             ->with('success', 'Document ajouté avec succès.');
         } catch (Exception $e) {
             return back()->with('error', 'Erreur lors de l\'upload : ' . $e->getMessage());
         }
@@ -76,26 +99,31 @@ class DocumentController extends Controller
     {
         $request->validate([
             'title' => 'required|string|max:255',
-            'file'  => 'nullable|mimes:pdf,doc,docx,txt|max:4096',
+            'document_type' => 'required|string',
+            'file'  => 'nullable|mimes:pdf,doc,docx,txt,xls,xlsx|max:4096',
         ]);
 
         try {
             // Si un nouveau fichier est uploadé
             if ($request->hasFile('file')) {
-                // Supprime l’ancien fichier
-                if (Storage::exists($document->path)) {
-                    Storage::delete($document->path);
+                // Supprime l’ancien fichier si il existe
+                if ($document->file_path && Storage::disk('public')->exists($document->file_path)) {
+                    Storage::disk('public')->delete($document->file_path);
                 }
+
                 $filename = time() . '_' . preg_replace('/\s+/', '_', $request->file->getClientOriginalName());
-                $path = $request->file('file')->storeAs('documents', $filename);
-                $document->path = $path;
+                $path = $request->file('file')->storeAs('documents', $filename, 'public');
+                $document->file_path = $path;
             }
 
             $document->title = $request->title;
+            $document->document_type = $request->document_type;
+            // Optionnel : mettre à jour l'uploader
+            $document->uploaded_by = Auth::id();
             $document->save();
 
             return redirect()->route('admin.documents.index')
-                ->with('success', 'Document mis à jour avec succès.');
+                             ->with('success', 'Document mis à jour avec succès.');
         } catch (Exception $e) {
             return back()->with('error', 'Erreur lors de la mise à jour : ' . $e->getMessage());
         }
@@ -107,14 +135,17 @@ class DocumentController extends Controller
     public function destroy(Document $document)
     {
         try {
-            if (Storage::exists($document->path)) {
-                Storage::delete($document->path);
+            if ($document->file_path && Storage::disk('public')->exists($document->file_path)) {
+                Storage::disk('public')->delete($document->file_path);
             }
+
             $document->delete();
 
-            return back()->with('success', 'Document supprimé avec succès.');
+            return redirect()->route('admin.documents.index')
+                             ->with('success', 'Document supprimé avec succès.');
         } catch (Exception $e) {
             return back()->with('error', 'Erreur lors de la suppression : ' . $e->getMessage());
         }
     }
+    
 }

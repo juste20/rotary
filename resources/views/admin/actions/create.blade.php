@@ -1,65 +1,86 @@
 @extends('layouts.admin')
 
-@section('title','Créer une action')
-@section('page-title','Créer une action')
+@section('title', 'Créer une action')
+@section('page-title', 'Créer une action')
 
 @section('content')
+    <div class="card">
 
-<div class="card">
+        @if ($errors->any())
+            <div style="background:#f8d7da;color:#721c24;padding:10px;border-radius:4px;margin-bottom:15px;">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-    <form action="{{ route('admin.actions.store') }}" method="POST" enctype="multipart/form-data">
-        @csrf
+        <form action="{{ route('admin.actions.store') }}" method="POST" enctype="multipart/form-data">
+            @csrf
 
-        <!-- Titre -->
-        <div class="form-group">
-            <label>Titre</label>
-            <input type="text" name="title" value="{{ old('title') }}" class="form-control">
-        </div>
+            <div class="form-group">
+                <label>Titre</label>
+                <input type="text" name="title" class="form-control" placeholder="Ex : Nettoyage de la plage" required>
+            </div>
 
-        <!-- Description -->
-        <div class="form-group">
-            <label>Description</label>
-            <textarea name="description" rows="5" class="form-control">{{ old('description') }}</textarea>
-        </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" class="form-control" placeholder="Décrivez l'action"></textarea>
+            </div>
 
-        <!-- Axe stratégique -->
-        <div class="form-group">
-            <label>Axe stratégique</label>
-            <select name="axis_id" class="form-control">
-                <option value="">-- Choisir un axe --</option>
-                @foreach($axes as $axis)
-                    <option value="{{ $axis->id }}">{{ $axis->name }}</option>
-                @endforeach
-            </select>
-        </div>
+            <div class="form-group">
+                <label>Objectifs</label>
+                <textarea name="objectives" class="form-control" placeholder="Quels sont les objectifs de l'action ?"></textarea>
+            </div>
 
-        <!-- Partenaires -->
-        <div class="form-group">
-            <label>Partenaires</label>
-            <select name="partners[]" multiple class="form-control">
-                @foreach($partners as $partner)
-                    <option value="{{ $partner->id }}">{{ $partner->name }}</option>
-                @endforeach
-            </select>
-        </div>
+            <div class="form-group">
+                <label>Axe stratégique</label>
+                <input type="text" name="axis" class="form-control" placeholder="Ex : Développement local">
+            </div>
 
-        <!-- Images -->
-        <div class="form-group">
-            <label>Images de l'action</label>
-            <input type="file" name="images[]" multiple class="form-control">
-        </div>
+            <div class="form-group">
+                <label>Lieu</label>
+                <input type="text" name="location" class="form-control" placeholder="Ex : Porto-Novo">
+            </div>
 
-        <button type="submit" class="btn btn-add">Créer l’action</button>
-    </form>
+            <div class="form-group">
+                <label>Statut</label>
+                <select name="status" class="form-control" required>
+                    <option value="">-- Choisir --</option>
+                    <option value="planifiée">Planifiée</option>
+                    <option value="en cours">En cours</option>
+                    <option value="terminée">Terminée</option>
+                    <option value="prévue">Prévue</option>
+                </select>
+            </div>
 
-</div>
+            <div class="form-group">
+                <label>Date début</label>
+                <input type="date" name="start_date" class="form-control" placeholder="jj/mm/aaaa" required>
+            </div>
 
-<style>
-.form-group { margin-bottom: 15px; }
-.form-group label { font-weight: 600; margin-bottom: 5px; display:block; }
-.form-control { width:100%; padding:8px; border:1px solid #ccc; border-radius:4px; }
-.btn-add { background:#28a745; color:#fff; padding:8px 15px; border-radius:4px; text-decoration:none; border:none; }
-.card { background:white; padding:25px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
-</style>
+            <div class="form-group">
+                <label>Date fin</label>
+                <input type="date" name="end_date" class="form-control" placeholder="jj/mm/aaaa">
+            </div>
 
+            <div class="form-group">
+                <label>Partenaires</label>
+                <select name="partners[]" multiple class="form-control">
+                    @foreach ($partners as $partner)
+                        <option value="{{ $partner->id }}">{{ $partner->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Galerie photo</label>
+                <input type="file" name="images[]" multiple class="form-control">
+            </div>
+
+            <button class="btn btn-add">Créer l’action</button>
+        </form>
+
+    </div>
 @endsection

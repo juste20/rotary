@@ -4,40 +4,42 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
-use App\Models\Event;
+use App\Models\Protocole;
 use App\Models\User;
 use Illuminate\Http\Request;
 
 class AttendanceController extends Controller
 {
-    public function index()
+    public function create(Protocole $protocole)
     {
-        $attendances = Attendance::with(['event', 'user'])->paginate(10);
-        return view('admin.attendance.index', compact('attendances'));
-    }
+        if ($protocole->is_closed) {
+            return back()->with('error', 'Réunion clôturée.');
+        }
 
-    public function create()
-    {
-        $events = Event::all();
         $users = User::all();
-        return view('admin.attendance.create', compact('events', 'users'));
+
+        return view('admin.attendances.create', compact('protocole', 'users'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, Protocole $protocole)
     {
-        $request->validate([
-            'event_id' => 'required|exists:events,id',
+        if ($protocole->is_closed) {
+            return back()->with('error', 'Réunion clôturée.');
+        }
+
+        $validated = $request->validate([
             'user_id' => 'required|exists:users,id',
-            'status' => 'required|string',
+            'status'  => 'required|in:present,absent,excused',
         ]);
 
-        Attendance::create($request->all());
-        return redirect()->route('admin.attendance.index')->with('success', 'Présence enregistrée');
-    }
+        Attendance::create([
+            'protocole_id' => $protocole->id,
+            'user_id'      => $validated['user_id'],
+            'status'       => $validated['status'],
+        ]);
 
-    public function destroy(Attendance $attendance)
-    {
-        $attendance->delete();
-        return back()->with('success', 'Présence supprimée');
+        return redirect()
+            ->route('admin.protocoles.show', $protocole)
+            ->with('success', 'Membre ajouté.');
     }
 }

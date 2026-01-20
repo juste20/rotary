@@ -10,6 +10,9 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RoleSeeder::class,
+            RolePermissionSeeder::class,
+            PermissionSeeder::class,
+            UserRoleSeeder::class,
             UserSeeder::class,
             PostSeeder::class,
             ActionSeeder::class,
@@ -20,6 +23,8 @@ class DatabaseSeeder extends Seeder
             MediaSeeder::class,
             PartnerSeeder::class,
             AxeSeeder::class,
+
+
         ]);
     }
 }

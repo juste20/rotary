@@ -4,8 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Media;
 
 class Action extends Model
@@ -18,7 +18,8 @@ class Action extends Model
         'description',
         'objectives',
         'location',
-        'axis_id',
+        'axis',
+        'partners', // JSON stocké ici
         'status',
         'start_date',
         'end_date',
@@ -27,24 +28,10 @@ class Action extends Model
     protected $casts = [
         'start_date' => 'date',
         'end_date'   => 'date',
+        'partners'   => 'array', // JSON -> tableau PHP
     ];
 
-    // --- RELATIONS ---
-
-    // Relation avec Axe
-    public function axis()
-    {
-        return $this->belongsTo(Axe::class);
-    }
-
-    // Relation avec partenaires (many-to-many)
-    public function partners()
-    {
-        return $this->belongsToMany(Partner::class, 'action_partner'); 
-        // Assure-toi d'avoir la table pivot 'action_partner'
-    }
-
-    // Relation polymorphe avec Media
+    // Relation polymorphique pour les médias
     public function media()
     {
         return $this->morphMany(Media::class, 'mediable')->orderBy('id', 'DESC');

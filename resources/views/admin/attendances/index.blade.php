@@ -16,7 +16,7 @@
     <table class="table">
         <thead>
             <tr>
-                <th>#</th>
+                <th>N°</th>
                 <th>Événement</th>
                 <th>Membre</th>
                 <th>Statut</th>
@@ -26,13 +26,23 @@
         </thead>
 
         <tbody>
-            @forelse($attendances as $attendance)
+            @forelse($attendances as $index => $attendance)
             <tr>
-                <td>{{ $attendance->id }}</td>
+                <!-- Numérotation continue avec pagination -->
+                <td>{{ $index + $attendances->firstItem() }}</td>
+
                 <td>{{ $attendance->event->title ?? 'N/A' }}</td>
                 <td>{{ $attendance->user->name ?? 'N/A' }}</td>
                 <td>
-                    <span style="padding:4px 8px; border-radius:4px; color:white; {{ $attendance->status == 'present' ? 'background-color:#28a745;' : 'background-color:#ffc107;' }}">
+                    @php
+                        $bgColor = match($attendance->status) {
+                            'present' => '#28a745',
+                            'excused' => '#ffc107',
+                            'absent' => '#dc3545',
+                            default => '#6c757d',
+                        };
+                    @endphp
+                    <span style="padding:4px 8px; border-radius:4px; color:white; background-color:{{ $bgColor }};">
                         {{ ucfirst($attendance->status) }}
                     </span>
                 </td>

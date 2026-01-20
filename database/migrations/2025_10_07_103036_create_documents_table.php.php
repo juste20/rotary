@@ -11,6 +11,8 @@ return new class extends Migration {
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('title');
             $table->string('file_path');
+            $table->string('document_type'); // ajouté
+            $table->foreignId('uploaded_by')->constrained('users')->onDelete('cascade'); // si uploaded_by est un user
             $table->string('category')->nullable();
             $table->timestamps();
         });

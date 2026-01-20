@@ -1,11 +1,19 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Admin - Rotary')</title>
+
+    <!-- CSS GLOBAL -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+
+    <!-- JS -->
     <script src="{{ asset('js/admin.js') }}" defer></script>
+
+    <!-- STYLES SPÉCIFIQUES AUX VUES -->
+    @stack('styles')
+
     <style>
         /* Dashboard flex */
         .dashboard {
@@ -21,7 +29,7 @@
             padding: 10px;
             display: flex;
             flex-direction: column;
-            justify-content: space-between; /* pour placer déconnexion en bas */
+            justify-content: space-between;
         }
 
         .sidebar nav {
@@ -60,6 +68,7 @@
             cursor: pointer;
             transition: background 0.2s;
         }
+
         .logout-btn:hover {
             background: #c82333;
         }
@@ -89,11 +98,12 @@
             <h2>Rotary Admin</h2>
             <nav>
                 <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">Dashboard</a>
-                <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">Utilisateurs</a>
-                <a href="{{ route('admin.payments.index') }}" class="{{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">Paiements</a>
-                <a href="{{ route('admin.invoices.index') }}" class="{{ request()->routeIs('admin.invoices.*') ? 'active' : '' }}">Factures</a>
+                <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">Membres</a>
+                <a href="{{ route('admin.payments.index') }}" class="{{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">Trésorerie</a>
+                <a href="{{ route('admin.protocoles.index') }}" class="{{ request()->routeIs('admin.protocoles.*') ? 'active' : '' }}">Protocole</a>
+                {{-- <a href="{{ route('admin.invoices.index') }}" class="{{ request()->routeIs('admin.invoices.*') ? 'active' : '' }}">Factures</a> --}}
                 <a href="{{ route('admin.events.index') }}" class="{{ request()->routeIs('admin.events.*') ? 'active' : '' }}">Événements</a>
-                <a href="{{ route('admin.attendances.index') }}" class="{{ request()->routeIs('admin.attendances.*') ? 'active' : '' }}">Présences</a>
+                {{-- <a href="{{ route('admin.attendances.index') }}" class="{{ request()->routeIs('admin.attendances.*') ? 'active' : '' }}">Présences</a> --}}
                 <a href="{{ route('admin.actions.index') }}" class="{{ request()->routeIs('admin.actions.*') ? 'active' : '' }}">Actions</a>
                 <a href="{{ route('admin.posts.index') }}" class="{{ request()->routeIs('admin.posts.*') ? 'active' : '' }}">Articles</a>
                 <a href="{{ route('admin.media.index') }}" class="{{ request()->routeIs('admin.media.*') ? 'active' : '' }}">Médias</a>
@@ -104,7 +114,7 @@
             </nav>
         </div>
 
-        <!-- Déconnexion en bas -->
+        <!-- Déconnexion -->
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="logout-btn">Déconnexion</button>

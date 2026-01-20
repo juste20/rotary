@@ -16,6 +16,8 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // $schedule->command('inspire')->hourly();
+        // Exécuter la commande tous les jours à minuit (elle vérifiera si c'est le 1er juillet)
+        $schedule->command('mandates:generate')->dailyAt('00:00');
     }
 
     /**

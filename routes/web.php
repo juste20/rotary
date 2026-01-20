@@ -11,11 +11,13 @@ use App\Http\Controllers\Admin\{
     InvoiceController,
     AttendanceController,
     PostController,
-    NewsletterController,
     MediaController,
     DocumentController,
     PartnerController as AdminPartnerController,
-    AxeController
+    AxeController,
+    ProtocoleController,
+    VisiteurController,
+    MandateController
 };
 use App\Http\Controllers\Public\{
     HomeController,
@@ -28,7 +30,6 @@ use App\Http\Controllers\Public\{
 };
 use App\Http\Controllers\Auth\{
     LoginController,
-    RegisterController,
     ForgotPasswordController
 };
 
@@ -82,7 +83,7 @@ Route::middleware(['auth', 'role:admin,super-admin'])->prefix('admin')->name('ad
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Utilisateurs
+    // Membres
     Route::get('/users', [UserController::class, 'index'])->name('users.index'); 
     Route::get('/users/create', [UserController::class, 'create'])->name('users.create'); 
     Route::post('/users', [UserController::class, 'store'])->name('users.store'); 
@@ -109,13 +110,50 @@ Route::middleware(['auth', 'role:admin,super-admin'])->prefix('admin')->name('ad
     Route::delete('/actions/{action}', [AdminActionController::class, 'destroy'])->name('actions.destroy'); 
 
     // Paiements
-    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index'); 
-    Route::get('/payments/create', [PaymentController::class, 'create'])->name('payments.create'); 
-    Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store'); 
-    Route::get('/payments/{payment}/edit', [PaymentController::class, 'edit'])->name('payments.edit'); 
-    Route::put('/payments/{payment}', [PaymentController::class, 'update'])->name('payments.update'); 
-    Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy'); 
-    Route::get('/payments/{payment}', [PaymentController::class, 'show'])->name('payments.show'); 
+    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+    Route::get('/payments/create', [PaymentController::class, 'create'])->name('payments.create');
+    Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
+    Route::get('/payments/{payment}/edit', [PaymentController::class, 'edit'])->name('payments.edit');
+    Route::put('/payments/{payment}', [PaymentController::class, 'update'])->name('payments.update');
+    Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy');
+    Route::get('/payments/{user}', [PaymentController::class, 'show'])->name('payments.show');
+
+    // Mandats
+    Route::get('/mandates/create', [MandateController::class, 'create'])->name('mandates.create');
+    Route::post('/mandates', [MandateController::class, 'store'])->name('mandates.store');
+    Route::get('/mandates/{mandate}/edit', [MandateController::class, 'edit'])->name('mandates.edit');
+    Route::put('/mandates/{mandate}', [MandateController::class, 'update'])->name('mandates.update');
+    Route::delete('/mandates/{mandate}', [MandateController::class, 'destroy'])->name('mandates.destroy');
+    Route::get('/mandates/{mandate}', [MandateController::class, 'show'])->name('mandates.show');   
+
+
+    //Protocoles
+    Route::get('/protocoles', [ProtocoleController::class, 'index'])->name('protocoles.index');
+    Route::get('/protocoles/create', [ProtocoleController::class, 'create'])->name('protocoles.create');
+    Route::post('/protocoles', [ProtocoleController::class, 'store'])->name('protocoles.store');
+    Route::get('/protocoles/{protocole}/edit', [ProtocoleController::class, 'edit'])->name('protocoles.edit');
+    Route::put('/protocoles/{protocole}', [ProtocoleController::class, 'update'])->name('protocoles.update');
+    Route::delete('/protocoles/{protocole}', [ProtocoleController::class, 'destroy'])->name('protocoles.destroy');
+    Route::get('/protocoles/{protocole}', [ProtocoleController::class, 'show'])->name('protocoles.show');
+    // -------------------- Protocole / Réunions --------------------
+    
+    // Attendances
+    Route::get('/attendances', [AttendanceController::class, 'index'])->name('attendances.index');
+    Route::get('/protocoles/{protocole}/attendances/create', [AttendanceController::class, 'create'])->name('attendances.create');
+    Route::post('protocoles/{protocole}/attendances',[AttendanceController::class, 'store'])->name('attendances.store');
+    Route::get('/attendances/{attendance}/edit', [AttendanceController::class, 'edit'])->name('attendances.edit');
+    Route::put('/attendances/{attendance}', [AttendanceController::class, 'update'])->name('attendances.update');
+    Route::delete('/attendances/{attendance}', [AttendanceController::class, 'destroy'])->name('attendances.destroy');
+    //Route::get('/attendances/{event}', [AttendanceController::class, 'attendanceDetail'])->name('attendances.show');
+
+    // Visiteurs
+    Route::get('/visiteurs', [VisiteurController::class, 'index'])->name('visiteurs.index');
+    Route::get('/protocoles/{protocole}/visiteurs/create', [VisiteurController::class, 'create'])->name('visiteurs.create');
+    Route::post('/protocoles/{protocole}/visiteurs', [VisiteurController::class, 'store'])->name('visiteurs.store');
+    Route::get('/visiteurs/{visiteur}/edit', [VisiteurController::class, 'edit'])->name('visiteurs.edit');
+    Route::put('/visiteurs/{visiteur}', [VisiteurController::class, 'update'])->name('visiteurs.update');
+    Route::delete('/visiteurs/{visiteur}', [VisiteurController::class, 'destroy'])->name('visiteurs.destroy');  
+    //Route::get('/visiteurs/{visiteur}', [VisiteurController::class, 'show'])->name('visiteurs.show');
 
     // Factures (Invoices)
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
@@ -126,15 +164,6 @@ Route::middleware(['auth', 'role:admin,super-admin'])->prefix('admin')->name('ad
     Route::delete('/invoices/{invoice}', [InvoiceController::class, 'destroy'])->name('invoices.destroy'); 
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
 
-    // Attendances
-    Route::get('/attendances', [EventController::class, 'attendances'])->name('attendances.index');
-    Route::get('/attendances/create', [EventController::class, 'createAttendance'])->name('attendances.create');
-    Route::post('/attendances', [EventController::class, 'storeAttendance'])->name('attendances.store');
-    Route::get('/attendances/{attendance}/edit', [EventController::class, 'editAttendance'])->name('attendances.edit');
-    Route::put('/attendances/{attendance}', [EventController::class, 'updateAttendance'])->name('attendances.update');
-    Route::delete('/attendances/{attendance}', [EventController::class, 'destroyAttendance'])->name('attendances.destroy');
-    Route::get('/attendances/{event}', [EventController::class, 'attendanceDetail'])->name('attendances.show');
-    Route::get('/events/{event}/attendances', [EventController::class, 'attendances'])->name('events.attendances');
 
     // Blog (Admin)
     Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
@@ -163,6 +192,7 @@ Route::middleware(['auth', 'role:admin,super-admin'])->prefix('admin')->name('ad
     Route::put('/documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
     Route::post('/documents/upload', [DocumentController::class, 'store'])->name('documents.upload');
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
+    Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
 
     // Newsletter
     Route::get('/newsletter', [PostController::class, 'index'])->name('newsletters.index');

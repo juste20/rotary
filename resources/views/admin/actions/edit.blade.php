@@ -1,117 +1,131 @@
 @extends('layouts.admin')
 
-@section('title', 'Modifier une action')
-@section('page-title', 'Modifier une action')
+@section('title','Modifier Action')
+@section('page-title','Modifier Action')
 
 @section('content')
+<div class="card">
 
-    <div class="card">
+    {{-- Affichage des erreurs de validation --}}
+    @if($errors->any())
+        <div class="alert alert-danger" style="margin-bottom:15px;">
+            <ul>
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-        <form action="{{ route('admin.actions.update', $action->id) }}" method="POST" enctype="multipart/form-data">
-            @csrf
-            @method('PUT')
+    <form action="{{ route('admin.actions.update', $action) }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
 
-            <!-- Titre -->
-            <div class="form-group">
-                <label>Titre</label>
-                <input type="text" name="title" value="{{ old('title', $action->title) }}" class="form-control">
-            </div>
+        <div class="form-group">
+            <label>Titre</label>
+            <input type="text" name="title" value="{{ old('title', $action->title) }}" class="form-control" placeholder="Titre de l'action" required>
+        </div>
 
-            <!-- Description -->
-            <div class="form-group">
-                <label>Description</label>
-                <textarea name="description" rows="5" class="form-control">{{ old('description', $action->description) }}</textarea>
-            </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" class="form-control" placeholder="Description de l'action">{{ old('description', $action->description) }}</textarea>
+        </div>
 
-            <!-- Axe stratégique -->
-            <div class="form-group">
-                <label>Axe stratégique</label>
-                <select name="axis_id" class="form-control">
-                    <option value="">-- Choisir un axe --</option>
-                    @foreach ($axes as $axis)
-                        <option value="{{ $axis->id }}" {{ $action->axis_id == $axis->id ? 'selected' : '' }}>
-                            {{ $axis->name }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
+        <div class="form-group">
+            <label>Objectifs</label>
+            <textarea name="objectives" class="form-control" placeholder="Objectifs de l'action">{{ old('objectives', $action->objectives) }}</textarea>
+        </div>
 
-            <!-- Partenaires -->
-            <div class="form-group">
-                <label>Partenaires</label>
-                <select name="partners[]" multiple class="form-control">
-                    @foreach ($partners as $partner)
-                        <option value="{{ $partner->id }}"
-                            {{ $action->partners && $action->partners->contains($partner->id) ? 'selected' : '' }}>
-                            {{ $partner->name }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
+        <div class="form-group">
+            <label>Axe stratégique</label>
+            <input type="text" name="axis" value="{{ old('axis', $action->axis) }}" class="form-control" placeholder="Ex : Développement local">
+        </div>
 
+        <div class="form-group">
+            <label>Lieu</label>
+            <input type="text" name="location" value="{{ old('location', $action->location) }}" class="form-control" placeholder="Lieu de l'action">
+        </div>
 
-            <!-- Images -->
-            <div class="form-group">
-                <label>Ajouter des images</label>
-                <input type="file" name="images[]" multiple class="form-control">
-            </div>
+        <div class="form-group">
+            <label>Date début</label>
+            <input type="date" name="start_date" value="{{ old('start_date', $action->start_date?->format('Y-m-d')) }}" class="form-control">
+        </div>
 
-            <!-- Prévisualisation des images existantes -->
-            @if ($action->media && $action->media->count())
-                <div class="form-group">
-                    <label>Images existantes</label>
-                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                        @foreach ($action->media as $img)
-                            <img src="{{ asset('storage/' . $img->path) }}" width="120"
-                                alt="Image action {{ $action->title }}" style="border-radius:6px;">
-                        @endforeach
-                    </div>
-                </div>
-            @endif
+        <div class="form-group">
+            <label>Date fin</label>
+            <input type="date" name="end_date" value="{{ old('end_date', $action->end_date?->format('Y-m-d')) }}" class="form-control">
+        </div>
 
-            <button type="submit" class="btn-edit">Mettre à jour</button>
-        </form>
+        <div class="form-group">
+            <label>Statut</label>
+            <select name="status" class="form-control" required>
+                @foreach(['planifiée','en cours','terminée','prévue'] as $status)
+                    <option value="{{ $status }}" {{ old('status', $action->status) == $status ? 'selected' : '' }}>
+                        {{ ucfirst($status) }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
 
-    </div>
+        <div class="form-group">
+            <label>Partenaires</label>
+            <select name="partners[]" multiple class="form-control">
+                @foreach ($partners as $partner)
+                    <option value="{{ $partner->id }}"
+                        {{ in_array($partner->id, old('partners', $action->partners ? $action->partners->pluck('id')->toArray() : [])) ? 'selected' : '' }}>
+                        {{ $partner->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
 
-    <style>
-        .form-group {
-            margin-bottom: 15px;
-        }
+        <div class="form-group">
+            <label>Ajouter des images</label>
+            <input type="file" name="images[]" multiple class="form-control">
+        </div>
 
-        .form-group label {
-            font-weight: 600;
-            margin-bottom: 5px;
-            display: block;
-        }
+        <button type="submit" class="btn btn-edit">Mettre à jour</button>
+        <a href="{{ route('admin.actions.index') }}" class="btn btn-cancel" style="margin-left:10px;">Retour aux actions</a>
+    </form>
 
-        .form-control {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
+</div>
 
-        .btn-edit {
-            background: #007bff;
-            color: white;
-            padding: 8px 15px;
-            border-radius: 4px;
-            border: none;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
+<style>
+.card{
+    background:white;
+    padding:20px;
+    border-radius:8px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+}
 
-        .btn-edit:hover {
-            background: #0056b3;
-        }
+.form-group{
+    margin-bottom:15px;
+}
 
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-        }
-    </style>
+.btn-edit{
+    background:#007bff;
+    color:white;
+    padding:6px 14px;
+    border:none;
+    border-radius:4px;
+    cursor:pointer;
+}
 
+.btn-cancel{
+    background:#6c757d;
+    color:white;
+    padding:6px 14px;
+    border:none;
+    border-radius:4px;
+    cursor:pointer;
+    text-decoration:none;
+}
+.alert-danger{
+    background-color:#f8d7da;
+    border-color:#f5c6cb;
+    color:#721c24;
+    padding:10px;
+    border-radius:4px;
+}
+</style>
 @endsection

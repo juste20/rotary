@@ -6,11 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 class EventController extends Controller
 {
     /**
-     * Liste des événements
+     * Afficher la liste des événements
      */
     public function index()
     {
@@ -19,7 +20,7 @@ class EventController extends Controller
     }
 
     /**
-     * Formulaire de création
+     * Formulaire pour créer un nouvel événement
      */
     public function create()
     {
@@ -27,7 +28,7 @@ class EventController extends Controller
     }
 
     /**
-     * Enregistrement d'un nouvel événement
+     * Enregistrer un nouvel événement
      */
     public function store(Request $request)
     {
@@ -35,27 +36,41 @@ class EventController extends Controller
             'title'       => 'required|string',
             'start_date'  => 'required|date',
             'end_date'    => 'nullable|date|after_or_equal:start_date',
-            'location'    => 'required|string',
-            'description' => 'required|string',
-            'status'      => 'nullable|string|in:upcoming,ongoing,completed',
+            'location'    => 'nullable|string',
+            'description' => 'nullable|string',
+            'attachment'  => 'nullable|file|mimes:pdf,jpg,jpeg,png',
         ]);
 
-        Event::create([
-            'title'       => $request->title,
-            'slug'        => Str::slug($request->title), 
-            'start_date'  => $request->start_date,
-            'end_date'    => $request->end_date,
-            'location'    => $request->location,
-            'description' => $request->description,
-            'status'      => $request->status ?? 'upcoming',
-        ]);
+        $dataEvent = $request->only('title', 'start_date', 'end_date', 'location', 'description');
+
+        // Génération du slug uniquement si title est renseigné
+        if (!empty($dataEvent['title'])) {
+            $dataEvent['slug'] = Str::slug($dataEvent['title']);
+        }
+
+        if ($request->hasFile('attachment')) {
+            $dataEvent['attachment'] = $request->file('attachment')->store('attachments', 'public');
+        }
+
+        Event::create($dataEvent);
 
         return redirect()->route('admin.events.index')
             ->with('success', 'Événement créé avec succès.');
     }
 
     /**
-     * Formulaire d'édition
+     * Afficher un événement avec ses présences
+     */
+    public function show(Event $event)
+    {
+        // Récupérer toutes les présences avec info utilisateur
+        $attendances = $event->attendances()->with('user')->get();
+
+        return view('admin.events.show', compact('event', 'attendances'));
+    }
+
+    /**
+     * Formulaire pour éditer un événement
      */
     public function edit(Event $event)
     {
@@ -71,42 +86,41 @@ class EventController extends Controller
             'title'       => 'required|string',
             'start_date'  => 'required|date',
             'end_date'    => 'nullable|date|after_or_equal:start_date',
-            'location'    => 'required|string',
-            'description' => 'required|string',
-            'status'      => 'required|string|in:upcoming,ongoing,completed',
+            'location'    => 'nullable|string',
+            'description' => 'nullable|string',
+            'attachment'  => 'nullable|file|mimes:pdf,jpg,jpeg,png',
         ]);
 
-        $event->update([
-            'title'       => $request->title,
-            'slug'        => Str::slug($request->title),
-            'start_date'  => $request->start_date,
-            'end_date'    => $request->end_date,
-            'location'    => $request->location,
-            'description' => $request->description,
-            'status'      => $request->status,
-        ]);
+        $data = $request->only('title', 'start_date', 'end_date', 'location', 'description');
+
+        if (!empty($data['title'])) {
+            $data['slug'] = Str::slug($data['title']);
+        }
+
+        if ($request->hasFile('attachment')) {
+            if ($event->attachment) {
+                Storage::disk('public')->delete($event->attachment);
+            }
+            $data['attachment'] = $request->file('attachment')->store('attachments', 'public');
+        }
+
+        $event->update($data);
 
         return redirect()->route('admin.events.index')
             ->with('success', 'Événement mis à jour avec succès.');
     }
 
     /**
-     * Suppression d'un événement
+     * Supprimer un événement
      */
     public function destroy(Event $event)
     {
+        if ($event->attachment) {
+            Storage::disk('public')->delete($event->attachment);
+        }
+
         $event->delete();
 
         return back()->with('success', 'Événement supprimé.');
-    }
-
-    /**
-     * Participants / présences d’un événement
-     */
-    public function attendances(Event $event)
-    {
-        $attendances = $event->attendances()->with('user')->get();
-
-        return view('admin.events.attendances', compact('event', 'attendances'));
     }
 }

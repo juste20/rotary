@@ -1,47 +1,43 @@
 @extends('layouts.admin')
 
-@section('title', 'Ajouter une présence - Rotary Club')
+@section('page-title', 'Ajouter un membre')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <h1 class="text-2xl font-bold mb-6">Ajouter une présence</h1>
+<div class="card small">
 
-    <form action="{{ route('admin.attendances.store') }}" method="POST">
+    <h2>Ajouter un membre</h2>
+
+    <form action="{{ route('admin.attendances.store', $protocole) }}" method="POST">
         @csrf
 
-        <!-- Sélection de l'événement -->
-        <div class="mb-4">
-            <label class="block text-gray-700 font-medium mb-1">Événement</label>
-            <select name="event_id" class="w-full border rounded px-3 py-2">
-                @foreach($events as $event)
-                    <option value="{{ $event->id }}">{{ $event->title }}</option>
-                @endforeach
-            </select>
-        </div>
-
-        <!-- Sélection de l'utilisateur -->
-        <div class="mb-4">
-            <label class="block text-gray-700 font-medium mb-1">Utilisateur</label>
-            <select name="user_id" class="w-full border rounded px-3 py-2">
+        <div class="form-group">
+            <label>Membre</label>
+            <select name="user_id" class="form-input" required>
                 @foreach($users as $user)
-                    <option value="{{ $user->id }}">{{ $user->name }}</option>
+                <option value="{{ $user->id }}">{{ $user->name }}</option>
                 @endforeach
             </select>
         </div>
 
-        <!-- Sélection du statut -->
-        <div class="mb-4">
-            <label class="block text-gray-700 font-medium mb-1">Statut</label>
-            <select name="status" class="w-full border rounded px-3 py-2">
+        <div class="form-group">
+            <label>Statut</label>
+            <select name="status" class="form-input">
                 <option value="present">Présent</option>
+                <option value="excused">Excusé</option>
                 <option value="absent">Absent</option>
             </select>
         </div>
 
-        <!-- Bouton Ajouter -->
-        <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
-            Ajouter la présence
-        </button>
+        <button class="btn btn-add">Ajouter</button>
+        <a href="{{ route('admin.protocoles.show', $protocole) }}" class="btn btn-view">Annuler</a>
     </form>
+
 </div>
 @endsection
+
+<style>
+.card.small{max-width:500px;margin:auto;background:#fff;padding:25px;border-radius:10px}
+.form-group{margin-bottom:15px}
+.form-input{width:100%;padding:8px;border-radius:5px;border:1px solid #ccc}
+.btn{display:inline-block;margin-right:5px}
+</style>

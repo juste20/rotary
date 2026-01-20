@@ -14,15 +14,17 @@ return new class extends Migration {
             $table->text('objectives')->nullable();
             $table->string('location')->nullable();
 
-            $table->string('axis')->nullable();         // Axe stratégique
-            $table->string('partners')->nullable();     // Liste courte ou résumé des partenaires
+            // Axe stratégique
+            $table->string('axis')->nullable();
+
+            // Partenaires stockés en JSON
+            $table->json('partners')->nullable();
 
             $table->enum('status', ['planifiée', 'en cours', 'terminée', 'prévue'])
-                ->default('planifiée');
+                  ->default('planifiée');
 
             $table->date('start_date')->nullable();
             $table->date('end_date')->nullable();
-
             $table->timestamps();
         });
     }

@@ -9,10 +9,25 @@ class Role extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'slug', 'description'];
+    protected $fillable = [
+        'name',
+        'slug',
+        'description'
+    ];
 
+    /**
+     * Utilisateurs ayant ce rôle
+     */
     public function users()
     {
-        return $this->hasMany(User::class);
+        return $this->belongsToMany(User::class);
+    }
+
+    /**
+     * Permissions associées au rôle
+     */
+    public function permissions()
+    {
+        return $this->belongsToMany(Permission::class);
     }
 }
